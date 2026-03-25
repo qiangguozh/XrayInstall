@@ -22,6 +22,8 @@ RUN mkdir -p /root/xray \
 	&& rm -rf /root/xray
 
 RUN mkdir -p /root/nginx/webs/www/dist
+RUN curl -L -o /root/nginx/webs/www/dist/index.html \
+	https://raw.githubusercontent.com/qiangguozh/XrayInstall/refs/heads/master/index.html
 
 ENV CF_TOKEN=your_cloudflared_token_here
 ENV XRAY_UUID=12345678-1234-1234-5678-123456789012
@@ -161,7 +163,7 @@ EOF\n\
 \n\
 cloudflared tunnel run --token $CF_TOKEN & \n \
 nginx \n\
-xray xray -confdir /etc/xray/ -format json \n \
+xray -confdir /etc/xray/ -format json \n \
 ' > /flylink
 
 RUN chmod a+x /flylink 
