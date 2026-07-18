@@ -14,6 +14,9 @@ fi
 
 apt install nginx curl
 
+# Install Xray
+bash -c "$(curl -L https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install -u root
+
 if systemctl is-active --quiet nginx; then
     echo "nginx is running,try to stop it..."
     systemctl stop nginx
@@ -108,7 +111,97 @@ http {
 }
 EOF
 
-# Install Xray
+# Configure the xray
+cat > /usr/local/etc/xray/config.json << EOF
+{
+  "log": {
+    "loglevel": "warning"
+  },
+
+  "dns": {
+    "servers": [
+      "https+local://1.1.1.1/dns-query",
+      "localhost"
+    ]
+  },
+
+  "routing": {
+    "domainStrategy": "IPIfNonMatch",
+    "rules": [
+      {
+        "ip": [
+          "geoip:private"
+        ],
+        "outboundTag": "block"
+      },
+      {
+        "ip": ["geoip:cn"],
+        "outboundTag": "block"
+      },
+      {
+        "domain": [
+          "geosite:category-ads-all"
+        ],
+        "outboundTag": "block"
+      }
+    ]
+  },
+
+  "inbounds": [
+    {
+      "port": 30443,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "f348be4a-1c9b-4b12-9a73-e8cb0056587b",
+            "flow": ""
+      }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "none",
+        "wsSettings": {
+          "path": "/",
+          "Host": ""
+        }
+      }
+    }
+  ],
+
+  "outbounds": [
+    {
+      "tag": "direct",
+      "protocol": "freedom"
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole"
+    }
+  ]
+}
+EOF
+
+systemctl restart xray
+systemctl restart nginx
+
+
+
+# mkdir -p /root/xray
+# curl -L -o /root/xray/Xray-linux-64.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+# unzip /root/xray/Xray-linux-64.zip -d /root/xray
+# cp /root/xray/xray /usr/local/bin/
+# chmod a+x /usr/local/bin/xray
+# mkdir -p /usr/local/share/xray
+# cp /root/xray/geoip.dat /usr/local/share/xray/geoip.dat
+# cp /root/xray/geosite.dat /usr/local/share/xray/geosite.dat
+# mkdir -p /var/log/xray
+# touch /var/log/xray/access.log
+# touch /var/log/xray/error.log
+# mkdir -p /etc/xray
+# rm -rf /root/xray
 
 # USER=$(whoami)
 
