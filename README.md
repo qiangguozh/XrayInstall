@@ -1,6 +1,7 @@
-## 创建NGINX+VLESS+WS结点
+## 创建NGINX+VLESS+WS节点
 需要切换到root用户执行以下命令：
 ```
+sudo -s
 bash -c "$(curl -L https://raw.githubusercontent.com/qiangguozh/XrayInstall/refs/heads/master/nginx_vless_ws.sh)"
 ```
 
