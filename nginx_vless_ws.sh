@@ -12,7 +12,7 @@ fi
 #     exit 1
 # fi
 
-apt install nginx curl
+apt install -y nginx curl
 
 # Install Xray
 bash -c "$(curl -L https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install -u root
@@ -24,6 +24,8 @@ if systemctl is-active --quiet nginx; then
 fi
 
 read -p "Please input your domain: " NGINX_DOMAIN
+read -p "Please input your uuid:" XRAY_UUID
+
 PATH_CERTS=/root/nginx/certs/$NGINX_DOMAIN
 PATH_WEB=/root/nginx/web/dist
 mkdir -p $PATH_CERTS
@@ -154,7 +156,7 @@ cat > /usr/local/etc/xray/config.json << EOF
       "settings": {
         "clients": [
           {
-            "id": "f348be4a-1c9b-4b12-9a73-e8cb0056587b",
+            "id": "$XRAY_UUID",
             "flow": ""
       }
         ],
